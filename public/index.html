@@ -1,166 +1,169 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>چت خصوصی</title>
-  <link rel="stylesheet" href="style.css">
-< <link rel="icon" href="data:,">
-/head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>چت خصوصی و امن</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+</head>
 <body>
-  <main class="app">
-    <section id="login">
-      <h1>چت خصوصی</h1>
-      <p>هر دو نفر باید نام چت و کلمهٔ مشترک یکسانی وارد کنند.</p>
-      <form id="joinForm">
-        <label for="room">نام چت</label>
-        <input id="room" type="text" required maxlength="64" placeholder="مثلاً chat-123">
-        <label for="password">کلمهٔ مشترک</label>
-        <input id="password" type="password" required maxlength="128" placeholder="کلمهٔ مشترک">
-        <button type="submit">ورود به چت</button>
-      </form>
-      <p id="loginStatus" class="status"></p>
-    </section>
 
-    <section id="chat" hidden>
-      <header>
-        <strong id="chatTitle">چت</strong>
-        <button id="leaveButton" class="secondary" type="button">خروج</button>
-      </header>
-      <ol id="messages" aria-live="polite"></ol>
-      <form id="messageForm">
-        <input id="messageInput" type="text" placeholder="پیامت را بنویس..." maxlength="2000">
-        <label for="fileInput" class="file-label">📎</label>
-        <input id="fileInput" type="file" accept="image/*,video/*" hidden>
-        <button id="sendButton" type="submit">ارسال</button>
-      </form>
-      <p id="fileStatus" class="status"></p>
-      <p id="chatStatus" class="status"></p>
-    </section>
-  </main>
+    <!-- صفحه ورود -->
+    <div id="login-container" class="container">
+        <h1>ورود به چت خصوصی</h1>
+        <div class="input-group">
+            <input type="text" id="roomId" placeholder="نام اتاق چت...">
+            <input type="password" id="passwordInput" placeholder="کلمهٔ مشترک...">
+            <button id="joinButton">ورود به اتاق</button>
+        </div>
+    </div>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script>
-    const socket = io();
-    const login = document.getElementById("login");
-    const chat = document.getElementById("chat");
-    const joinForm = document.getElementById("joinForm");
-    const roomInput = document.getElementById("room");
-    const passwordInput = document.getElementById("password");
-    const loginStatus = document.getElementById("loginStatus");
-    const messageForm = document.getElementById("messageForm");
-    const messageInput = document.getElementById("messageInput");
-    const fileInput = document.getElementById("fileInput");
-    const sendButton = document.getElementById("sendButton");
-    const messages = document.getElementById("messages");
-    const chatStatus = document.getElementById("chatStatus");
-    const fileStatus = document.getElementById("fileStatus");
+    <!-- صفحه اصلی چت -->
+    <div id="chat-container" class="container" style="display: none;">
+        <div class="chat-header">
+            <span id="room-display"></span>
+            <button id="leaveButton">خروج</button>
+        </div>
+        
+        <div id="messages-area"></div>
 
-    let currentRoom = "";
+        <div class="input-area">
+            <input type="text" id="messageInput" placeholder="پیام خود را بنویسید...">
+            <label for="fileInput" class="file-label">📎</label>
+            <input type="file" id="fileInput" accept="image/*,video/*" style="display: none;">
+            <button id="sendButton">ارسال</button>
+        </div>
+    </div>
 
-    joinForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const roomId = roomInput.value.trim();
-      const password = GAPGPTMASKTOKENbas32ucfjonX0X; // مقدار رمز شما
+    <!-- کتابخانه Socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // اتصال هوشمند: خودش تشخیص می‌دهد در چه آدرسی هستی (حتی در Render)
+        const socket = io();
 
-      loginStatus.textContent = "در حال اتصال...";
-      socket.emit("join-room", { roomId, password }, (res) => {
-        if (!res || !res.ok) {
-          loginStatus.textContent = res?.error || "خطا در ورود.";
-          return;
-        }
-        currentRoom = roomId;
-        messages.replaceChildren();
-        login.hidden = true;
-        chat.hidden = false;
-        document.getElementById("chatTitle").textContent = "چت: " + roomId;
-        res.history.forEach(msg => addMessage(msg));
-      });
-    });
+        const loginContainer = document.getElementById('login-container');
+        const chatContainer = document.getElementById('chat-container');
+        const roomIdInput = document.getElementById('roomId');
+        const passwordInput = document.getElementById('passwordInput');
+        const joinButton = document.getElementById('joinButton');
+        const leaveButton = document.getElementById('leaveButton');
+        const messagesArea = document.getElementById('messages-area');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const fileInput = document.getElementById('fileInput');
+        const roomDisplay = document.getElementById('room-display');
 
-    messageForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = messageInput.value.trim();
-      const file = fileInput.files[0];
-      if (!text && !file) return;
+        let currentRoom = null;
 
-      sendButton.disabled = true;
-      try {
-        let payload;
-        if (file) {
-          const isImg = file.type.startsWith("image/");
-          const isVid = file.type.startsWith("video/");
-          const dataUrl = await readFileAsDataURL(file);
-          payload = {
-            type: isImg ? "image" : "video",
-            content: dataUrl,
-            fileName: file.name
-          };
-        } else {
-          payload = { type: "text", content: text };
-        }
+        // ورود به اتاق
+        joinButton.addEventListener('click', () => {
+            const roomId = roomIdInput.value.trim();
+            const password = passwordInput.value.trim();
 
-        socket.emit("send-message", payload, (res) => {
-          if (res?.ok) {
-            messageInput.value = "";
-            fileInput.value = "";
-            fileStatus.textContent = "";
-          } else {
-            chatStatus.textContent = res?.error || "خطا در ارسال.";
-          }
-          sendButton.disabled = false;
+            if (!roomId || !password) {
+                alert("لطفاً نام اتاق و کلمه مشترک را وارد کنید.");
+                return;
+            }
+
+            socket.emit('join-room', { roomId, password }, (response) => {
+                if (response.ok) {
+                    currentRoom = roomId;
+                    loginContainer.style.display = 'none';
+                    chatContainer.style.display = 'flex';
+                    roomDisplay.textContent = `اتاق: ${roomId}`;
+                    
+                    // نمایش تاریخچه پیام‌ها
+                    response.history.forEach(msg => appendMessage(msg));
+                } else {
+                    alert(response.error);
+                }
+            });
         });
-      } catch (err) {
-        sendButton.disabled = false;
-        chatStatus.textContent = "خطا در فایل.";
-      }
-    });
 
-    fileInput.addEventListener("change", () => {
-      if (fileInput.files[0]) fileStatus.textContent = "انتخاب شد: " + fileInput.files[0].name;
-    });
+        // خروج از اتاق
+        leaveButton.addEventListener('click', () => {
+            socket.emit('leave-room', () => {
+                currentRoom = null;
+                loginContainer.style.display = 'flex';
+                chatContainer.style.display = 'none';
+                messagesArea.innerHTML = '';
+                roomIdInput.value = '';
+                passwordInput.value = '';
+            });
+        });
 
-    socket.on("new-message", (msg) => addMessage(msg));
-    socket.on("notice", (txt) => { chatStatus.textContent = txt; });
+        // ارسال پیام متنی
+        function sendMessage() {
+            const content = messageInput.value.trim();
+            if (content && currentRoom) {
+                socket.emit('send-message', { type: 'text', content: content }, (response) => {
+                    if (!response.ok) alert(response.error);
+                });
+                messageInput.value = '';
+            }
+        }
 
-    document.getElementById("leaveButton").addEventListener("click", () => {
-      socket.emit("leave-room", () => {
-        chat.hidden = true;
-        login.hidden = false;
-        currentRoom = "";
-      });
-    });
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
 
-    function readFileAsDataURL(file) {
-      return new Promise((res, rej) => {
-        const r = new FileReader();
-        r.onload = () => res(r.result);
-        r.onerror = rej;
-        r.readAsDataURL(file);
-      });
-    }
+        // ارسال فایل (تصویر یا ویدیو)
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            if (!file) return;
 
-    function addMessage(item) {
-      const li = document.createElement("li");
-      li.className = item.sender === socket.id ? "mine" : "theirs";
-      
-      if (item.type === "text") {
-        const d = document.createElement("div");
-        d.textContent = item.content;
-        li.appendChild(d);
-      } else if (item.type === "image") {
-        const img = document.createElement("img");
-        img.src = item.content;
-        img.className = "media";
-        li.appendChild(img);
-      } else if (item.type === "video") {
-        const vid = document.createElement("video");
-        vid.src = item.content;
-        vid.controls = true;
-        vid.className = "media";
-        li.appendChild(vid);
-      }
+            if (file.size > 7 * 1024 * 1024) {
+                alert("حجم فایل نباید بیشتر از 7 مگابایت باشد.");
+                return;
+            }
 
-      const t = document.createElement("small");
-      t.textContent = new Date(item.time).toLocaleTimeString("fa-IR", {hour:"2-digit", minute:"2-digit"});
-      li.appendChild
+            const reader = new FileReader();
+            reader.onload = () => {
+                const base64Data = reader.result;
+                socket.emit('send-message', {
+                    type: file.type.startsWith('image/') ? 'image' : 'video',
+                    content: base64Data,
+                    fileName: file.name
+                }, (response) => {
+                    if (!response.ok) alert(response.error);
+                });
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // دریافت پیام‌های جدید
+        socket.on('new-message', (msg) => {
+            appendMessage(msg);
+        });
+
+        // دریافت اعلان‌ها (ورود/خروج)
+        socket.on('notice', (text) => {
+            const noticeDiv = document.createElement('div');
+            noticeDiv.className = 'notice';
+            noticeDiv.textContent = text;
+            messagesArea.appendChild(noticeDiv);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        });
+
+        function appendMessage(msg) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${msg.sender === socket.id ? 'sent' : 'received'}`;
+            
+            let contentHtml = '';
+            if (msg.type === 'text') {
+                contentHtml = `<span>${msg.content}</span>`;
+            } else if (msg.type === 'image') {
+                contentHtml = `<img src="${msg.content}" alt="image" style="max-width: 100%; border-radius: 8px;">`;
+            } else if (msg.type === 'video') {
+                contentHtml = `<video src="${msg.content}" controls style="max-width: 100%; border-radius: 8px;"></video>`;
+            }
+
+            msgDiv.innerHTML = contentHtml;
+            messagesArea.appendChild(msgDiv);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+    </script>
+</body>
+</html>

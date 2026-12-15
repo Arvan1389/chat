@@ -1,180 +1,187 @@
+/* تنظیمات پایه و فونت */
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: Tahoma, Arial, sans-serif;
-  background: #edf2f7;
-  color: #172033;
+    background-color: #f0f2f5;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden; /* جلوگیری از اسکرول کل صفحه */
 }
 
-.app {
-  width: min(100%, 520px);
-  min-height: 100vh;
-  margin: 0 auto;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
+.container {
+    background: white;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
-#login {
-  padding: 28px 20px;
-  margin: auto 0;
+/* تنظیمات مخصوص دسکتاپ: در مانیتور بزرگ، چت وسط صفحه و با عرض مشخص باشد */
+@media (min-width: 768px) {
+    body {
+        padding: 20px;
+    }
+    .container {
+        width: 450px;
+        height: 80vh;
+        border-radius: 15px;
+    }
 }
 
-h1 {
-  margin-top: 0;
+/* صفحه ورود */
+#login-container {
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
 }
 
-#joinForm {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+#login-container h1 {
+    margin-bottom: 30px;
+    color: #1a73e8;
 }
 
-input,
-button {
-  min-height: 46px;
-  border-radius: 10px;
-  font: inherit;
+.input-group {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 300px;
+    gap: 15px;
 }
 
 input {
-  width: 100%;
-  border: 1px solid #cbd5e1;
-  padding: 10px 12px;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    font-size: 16px; /* جلوگیری از زوم خودکار در آیفون */
+}
+
+input:focus {
+    border-color: #1a73e8;
 }
 
 button {
-  border: 0;
-  padding: 10px 16px;
-  background: #1769e0;
-  color: #fff;
-  cursor: pointer;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: #1a73e8;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
+button:hover {
+    background-color: #1557b0;
 }
 
-#chat {
-  height: 100vh;
-  min-height: 400px;
-  display: flex;
-  flex-direction: column;
+/* صفحه چت */
+#chat-container {
+    height: 100%;
 }
 
-#chat[hidden] {
-  display: none;
+.chat-header {
+    background: #1a73e8;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
 }
 
-#chat header {
-  min-height: 58px;
-  padding: 10px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #e2e8f0;
+#leaveButton {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 5px 12px;
+    font-size: 14px;
 }
 
-.secondary {
-  min-height: 38px;
-  background: #64748b;
+#messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); /* پس زمینه ملایم */
 }
 
-#messages {
-  flex: 1;
-  overflow-y: auto;
-  list-style: none;
-  margin: 0;
-  padding: 16px;
-  background: #f5f7fb;
+/* پیام‌ها */
+.message {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 15px;
+    font-size: 15px;
+    line-height: 1.4;
+    position: relative;
+    word-wrap: break-word;
 }
 
-#messages li {
-  width: fit-content;
-  max-width: 85%;
-  margin-bottom: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  overflow-wrap: anywhere;
+.sent {
+    align-self: flex-end;
+    background-color: #dcf8c6;
+    color: #000;
+    border-bottom-right-radius: 2px;
 }
 
-#messages li.mine {
-  margin-right: auto;
-  background: #dbeafe;
+.received {
+    align-self: flex-start;
+    background-color: #ffffff;
+    color: #000;
+    border-bottom-left-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
 }
 
-#messages li.theirs {
-  margin-left: auto;
-  background: #e8edf3;
+.notice {
+    align-self: center;
+    background: rgba(0,0,0,0.05);
+    padding: 4px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #666;
 }
 
-#messages small {
-  display: block;
-  margin-top: 5px;
-  color: #64748b;
-  font-size: 11px;
-}
-
-.media {
-  display: block;
-  max-width: 100%;
-  max-height: 360px;
-  border-radius: 8px;
-  object-fit: contain;
-}
-
-.file-name {
-  margin-top: 6px;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-
-#messageForm {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px;
-  border-top: 1px solid #e2e8f0;
+/* بخش ورودی پیام */
+.input-area {
+    padding: 10px;
+    background: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid #eee;
 }
 
 #messageInput {
-  flex: 1;
-  min-width: 0;
+    flex: 1;
+    border: none;
+    background: #f0f2f5;
 }
 
 .file-label {
-  flex: 0 0 auto;
-  padding: 6px;
-  font-size: 24px;
-  cursor: pointer;
-  user-select: none;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 0 5px;
 }
 
-.status {
-  min-height: 22px;
-  margin: 6px 12px;
-  color: #475569;
-  font-size: 13px;
+#sendButton {
+    padding: 8px 15px;
 }
 
-@media (min-width: 600px) {
-  body {
-    padding: 20px 0;
-  }
-
-  .app {
-    min-height: calc(100vh - 40px);
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 8px 30px #0f172a18;
-  }
-
-  #chat {
-    height: calc(100vh - 40px);
-  }
+/* موبایل (صفحات کوچک) */
+@media (max-width: 767px) {
+    body {
+        padding: 0;
+    }
+    .container {
+        border-radius: 0; /* در موبایل تمام صفحه باشد */
+    }
 }

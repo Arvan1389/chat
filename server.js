@@ -9,10 +9,10 @@ const io = new Server(server, {
   maxHttpBufferSize: 12 * 1024 * 1024 // ۱۲ مگابایت
 });
 
-// این خط بسیار حیاتی است: پوشه public را به عنوان منبع فایل‌های سایت معرفی می‌کند
+// معرفی پوشه public برای فایل‌های استاتیک (CSS و غیره)
 app.use(express.static(path.join(__dirname, "public")));
 
-// مسیر اصلی: وقتی کسی لینک را باز می‌کند، فایل index.html از پوشه public ارسال شود
+// ارسال صریح index.html در پاسخ به درخواست ریشه
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
